@@ -1,0 +1,24 @@
+@model Service
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+    var hasReferences = ViewData["HasReferences"] is true;
+}
+<div class="container py-4">
+    <h1>Hizmeti Sil</h1>
+    <div class="card shadow-sm"><div class="card-body">
+        <h2 class="h4">@Model.Name</h2>
+        @if (hasReferences)
+        {
+            <p class="alert alert-warning">Bu hizmet randevu veya veteriner kaydına bağlıdır. Silmek yerine pasife alabilirsiniz.</p>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+        }
+        else
+        {
+            <p>Bu hizmeti kalıcı olarak silmek istediğinizden emin misiniz?</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                <button type="submit" class="btn btn-danger">Evet, sil</button>
+            </form>
+        }
+        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+    </div></div>
+</div>

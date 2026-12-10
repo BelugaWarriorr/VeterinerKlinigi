@@ -1,0 +1,15 @@
+@model VeterinerKlinigi.Web.ViewModels.ServiceFormViewModel
+@{
+    ViewData["Title"] = "Yeni Hizmet";
+}
+<div class="container py-4">
+    <h1>Yeni Hizmet</h1>
+    <div class="card shadow-sm"><div class="card-body">
+        <form asp-action="Create" method="post">
+            <partial name="_ServiceForm" model="Model" />
+        </form>
+    </div></div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
