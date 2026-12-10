@@ -1,0 +1,46 @@
+@model Clinic
+@using VeterinerKlinigi.Web.ViewModels
+@{
+    ViewData["Title"] = "Klinik Yönetimi";
+}
+<div class="py-4">
+    <a asp-controller="Admin" asp-action="Index" class="btn btn-outline-secondary btn-sm mb-3">Admin paneline dön</a>
+    <h1>Klinik Yönetimi</h1>
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success" role="status">@message</div>
+    }
+    <div class="card shadow-sm my-3">
+        <div class="card-body">
+            <h2 class="h4">@Model.Name</h2>
+            <dl class="row">
+                <dt class="col-sm-3">Adres</dt><dd class="col-sm-9">@Model.Address</dd>
+                <dt class="col-sm-3">Telefon</dt><dd class="col-sm-9">@Model.Phone</dd>
+                <dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@(Model.Email ?? "Belirtilmedi")</dd>
+            </dl>
+            <a asp-action="Edit" class="btn btn-primary">Klinik bilgilerini düzenle</a>
+        </div>
+    </div>
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h2 class="h4">Haftalık Çalışma Saatleri</h2>
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <thead><tr><th>Gün</th><th>Açılış</th><th>Kapanış</th><th>Durum</th></tr></thead>
+                    <tbody>
+                    @foreach (var hour in Model.WorkingHours.OrderBy(x => ((int)x.DayOfWeek + 6) % 7))
+                    {
+                        <tr>
+                            <td>@ClinicWorkingDayViewModel.DayName(hour.DayOfWeek)</td>
+                            <td>@(hour.IsClosed ? "—" : hour.StartTime.ToString("HH:mm"))</td>
+                            <td>@(hour.IsClosed ? "—" : hour.EndTime.ToString("HH:mm"))</td>
+                            <td>@(hour.IsClosed ? "Kapalı" : "Açık")</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <a asp-action="WorkingHours" class="btn btn-primary">Çalışma saatlerini düzenle</a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,71 @@
+@model VeterinerKlinigi.Web.ViewModels.ClinicWorkingHoursViewModel
+@using VeterinerKlinigi.Web.ViewModels
+@{
+    ViewData["Title"] = "Çalışma Saatlerini Düzenle";
+}
+<div class="py-4">
+    <h1 class="h2">Çalışma Saatlerini Düzenle</h1>
+    <p class="text-muted">Kapalı günlerde saat girmeniz gerekmez. Açık günlerde kapanış açılıştan sonra olmalıdır.</p>
+    <form asp-action="WorkingHours" method="post" id="working-hours-form">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Gün</th><th>Kapalı</th><th>Açılış</th><th>Kapanış</th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < Model.Days.Count; i++)
+                {
+                    <tr data-day-row>
+                        <td>
+                            <input asp-for="Days[i].DayOfWeek" type="hidden" />
+                            @ClinicWorkingDayViewModel.DayName(Model.Days[i].DayOfWeek)
+                        </td>
+                        <td><input asp-for="Days[i].IsClosed" class="form-check-input" data-closed aria-label="Kapalı" /></td>
+                        <td>
+                            <input asp-for="Days[i].StartTime" asp-format="{0:HH:mm}" type="time" class="form-control" data-start aria-label="Açılış saati" />
+                            <span asp-validation-for="Days[i].StartTime" class="text-danger"></span>
+                        </td>
+                        <td>
+                            <input asp-for="Days[i].EndTime" asp-format="{0:HH:mm}" type="time" class="form-control" data-end aria-label="Kapanış saati" />
+                            <span asp-validation-for="Days[i].EndTime" class="text-danger"></span>
+                            <div data-time-error class="text-danger small" aria-live="polite"></div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">İptal</a>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (() => {
+            const form = document.getElementById('working-hours-form');
+            const rows = Array.from(form.querySelectorAll('[data-day-row]'));
+            function validateRow(row, showError) {
+                const closed = row.querySelector('[data-closed]').checked;
+                const start = row.querySelector('[data-start]');
+                const end = row.querySelector('[data-end]');
+                start.disabled = closed;
+                end.disabled = closed;
+                let error = '';
+                if (!closed) {
+                    if (!start.value || !end.value) error = 'Açılış ve kapanış saatlerini giriniz.';
+                    else if (end.value <= start.value) error = 'Kapanış açılıştan sonra olmalıdır.';
+                }
+                row.querySelector('[data-time-error]').textContent = showError ? error : '';
+                return !error;
+            }
+            rows.forEach(row => {
+                validateRow(row, false);
+                row.addEventListener('change', () => validateRow(row, true));
+            });
+            form.addEventListener('submit', event => {
+                const valid = rows.map(row => validateRow(row, true)).every(Boolean);
+                if (!valid) event.preventDefault();
+            });
+        })();
+    </script>
+}
