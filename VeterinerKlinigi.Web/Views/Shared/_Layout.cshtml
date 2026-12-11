@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -26,6 +26,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
+                        @if (User.IsInRole(VeterinerKlinigi.Web.Constants.RoleNames.Admin))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
+                        }
+                        @if (User.IsInRole(VeterinerKlinigi.Web.Constants.RoleNames.Veteriner))
+                        {
+                            <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="VeterinarianDashboard" asp-action="Index">Veteriner Paneli</a></li>
+                        }
                     </ul>
                     <partial name="_LoginPartial" />
                 </div>

@@ -1,0 +1,48 @@
+@model VeterinerKlinigi.Web.Services.VeterinarianDashboardDto
+@using VeterinerKlinigi.Web.ViewModels
+@using System.Globalization
+@{ ViewData["Title"] = "Veteriner Paneli"; var culture = CultureInfo.GetCultureInfo("tr-TR"); }
+<div class="py-4" id="vet-dashboard">
+    <h1>Veteriner Paneli</h1>
+    <p class="text-muted">Kendi profilinizi, hizmetlerinizi ve haftalık çalışma programınızı görüntüleyin.</p>
+    <section class="card mb-4" id="dashboard-profile">
+        <div class="card-body">
+            <h2 class="h4">Profilim</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Ad soyad</dt><dd class="col-sm-9" id="dashboard-name">@Model.FullName</dd>
+                <dt class="col-sm-3">E-posta</dt><dd class="col-sm-9" id="dashboard-email">@Model.Email</dd>
+                <dt class="col-sm-3">Uzmanlık</dt><dd class="col-sm-9" id="dashboard-specializations">@Model.Specializations</dd>
+                <dt class="col-sm-3">Klinik</dt><dd class="col-sm-9">@Model.ClinicName</dd>
+            </dl>
+        </div>
+    </section>
+    <section class="card mb-4" id="dashboard-services">
+        <div class="card-body">
+            <h2 class="h4">Hizmetlerim</h2>
+            @if (Model.Services.Count == 0) { <p>Henüz atanmış hizmet yok.</p> }
+            else {
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th>Hizmet</th><th>Süre</th><th>Ücret</th><th>Durum</th></tr></thead>
+                    <tbody>@foreach (var service in Model.Services) {
+                        <tr><td>@service.Name</td><td>@service.DurationMinutes dk</td><td>@service.Price.ToString("N2", culture) TL</td><td>@(service.IsActive ? "Aktif" : "Pasif")</td></tr>
+                    }</tbody>
+                </table></div>
+            }
+        </div>
+    </section>
+    <section class="card mb-4" id="dashboard-availability">
+        <div class="card-body">
+            <h2 class="h4">Haftalık müsaitliğim</h2>
+            @if (Model.Intervals.Count == 0) { <p>Henüz müsaitlik tanımlanmamış.</p> }
+            else {
+                <div class="table-responsive"><table class="table align-middle">
+                    <thead><tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th></tr></thead>
+                    <tbody>@foreach (var interval in Model.Intervals) {
+                        <tr><td>@ClinicWorkingDayViewModel.DayName(interval.Day)</td><td>@interval.Start.ToString("HH:mm")</td><td>@interval.End.ToString("HH:mm")</td></tr>
+                    }</tbody>
+                </table></div>
+            }
+        </div>
+    </section>
+    <p class="text-muted">Hizmet ve müsaitlik değişiklikleri klinik yöneticisi tarafından yapılır.</p>
+</div>

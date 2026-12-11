@@ -28,6 +28,16 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VeterinarianProfileService>();
 builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VeterinarianScheduleService>();
+builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VeterinarianDashboardService>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
+    VeterinerKlinigi.Web.Authorization.ActiveVeterinarianHandler>();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(VeterinerKlinigi.Web.Authorization.ActiveVeterinarianRequirement.PolicyName, policy =>
+        policy.RequireAuthenticatedUser()
+            .RequireRole(VeterinerKlinigi.Web.Constants.RoleNames.Veteriner)
+            .AddRequirements(new VeterinerKlinigi.Web.Authorization.ActiveVeterinarianRequirement()));
+});
 
 var app = builder.Build();
 
