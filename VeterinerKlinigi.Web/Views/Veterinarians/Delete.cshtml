@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.Services.VeterinarianProfileDto
+@{ ViewData["Title"] = "Veteriner Sil"; }
+<h1 class="mt-4">Veteriner Sil</h1>
+<div class="alert alert-warning">@Model.FullName (@Model.Email) ve giriş hesabı silinecek. Randevu geçmişi olan kayıtlar silinemez.</div>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post"><button type="submit" class="btn btn-danger">Sil</button> <a asp-action="Index" class="btn btn-outline-secondary">İptal</a></form>

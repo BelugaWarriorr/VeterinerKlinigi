@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.Services.VeterinarianProfileDto
+@{ ViewData["Title"] = "Veteriner Detayı"; }
+<h1 class="mt-4">Veteriner Detayı</h1>
+<dl class="row"><dt class="col-sm-3">Ad soyad</dt><dd class="col-sm-9">@Model.FullName</dd><dt class="col-sm-3">E-posta</dt><dd class="col-sm-9">@Model.Email</dd><dt class="col-sm-3">Uzmanlık</dt><dd class="col-sm-9">@Model.Specializations</dd><dt class="col-sm-3">Durum</dt><dd class="col-sm-9">@(Model.IsActive ? "Aktif" : "Pasif")</dd></dl>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a> <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
