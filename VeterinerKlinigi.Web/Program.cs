@@ -27,6 +27,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 // MVC configuration
 builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VeterinarianProfileService>();
+builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VeterinarianScheduleService>();
 
 var app = builder.Build();
 

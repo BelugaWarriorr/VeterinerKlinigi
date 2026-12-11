@@ -1,0 +1,27 @@
+@model VeterinerKlinigi.Web.ViewModels.AvailabilityFormViewModel
+@using VeterinerKlinigi.Web.ViewModels
+@{ ViewData["Title"] = "Müsaitlik Düzenleme"; var vetId = ViewData["VetId"]; var intervalId = ViewData["IntervalId"]; }
+<h1 class="h2 mt-4">@ViewData["VetName"] — Müsaitlik</h1>
+<form asp-action="Availability" asp-route-id="@vetId" asp-route-intervalId="@intervalId" method="post" id="availability-form">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3"><label asp-for="DayOfWeek" class="form-label"></label><select asp-for="DayOfWeek" class="form-select"><option value="">Gün seçiniz</option>
+    @foreach (var day in Enum.GetValues<DayOfWeek>().OrderBy(x => ((int)x + 6) % 7)) { <option value="@day">@ClinicWorkingDayViewModel.DayName(day)</option> }
+    </select><span asp-validation-for="DayOfWeek" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="StartTime" class="form-label"></label><input asp-for="StartTime" asp-format="{0:HH:mm}" type="time" class="form-control" /><span asp-validation-for="StartTime" class="text-danger"></span></div>
+    <div class="mb-3"><label asp-for="EndTime" class="form-label"></label><input asp-for="EndTime" asp-format="{0:HH:mm}" type="time" class="form-control" /><span asp-validation-for="EndTime" class="text-danger"></span></div>
+    <p id="range-error" class="text-danger" aria-live="polite"></p>
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" asp-route-id="@vetId" class="btn btn-outline-secondary">İptal</a>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('availability-form').addEventListener('submit', function (event) {
+            const start = document.getElementById('StartTime').value;
+            const end = document.getElementById('EndTime').value;
+            const invalid = start && end && end <= start;
+            document.getElementById('range-error').textContent = invalid ? 'Bitiş başlangıçtan sonra olmalıdır.' : '';
+            if (invalid) event.preventDefault();
+        });
+    </script>
+}

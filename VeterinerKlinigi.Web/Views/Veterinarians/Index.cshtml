@@ -14,6 +14,7 @@
             <tr><td>@item.FullName</td><td>@item.Email</td><td>@item.Specializations</td><td>@(item.IsActive ? "Aktif" : "Pasif")</td><td>
                 <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Detay</a>
                 <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                <a asp-controller="VeterinarianSchedules" asp-action="Index" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm">Hizmetler / Müsaitlik</a>
                 <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">Sil</a>
             </td></tr>
         }

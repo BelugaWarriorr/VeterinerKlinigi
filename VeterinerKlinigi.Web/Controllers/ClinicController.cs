@@ -9,7 +9,7 @@ using VeterinerKlinigi.Web.ViewModels;
 namespace VeterinerKlinigi.Web.Controllers;
 
 [Authorize(Roles = RoleNames.Admin)]
-public class ClinicController(ApplicationDbContext context) : Controller
+public class ClinicController(ApplicationDbContext context, VeterinerKlinigi.Web.Services.VeterinarianScheduleService schedules) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -75,8 +75,11 @@ public class ClinicController(ApplicationDbContext context) : Controller
     public async Task<IActionResult> WorkingHours(ClinicWorkingHoursViewModel model)
     {
         if (!ModelState.IsValid) return View(model);
+        await using var transaction = await context.Database.BeginTransactionAsync();
         var clinic = await context.Clinics.Include(x => x.WorkingHours).SingleOrDefaultAsync();
         if (clinic is null) return NotFound();
+        var error = await schedules.ValidateClinicHoursAsync(clinic.Id, model);
+        if (error is not null) { ModelState.AddModelError(string.Empty, error); return View(model); }
         var existing = clinic.WorkingHours.ToDictionary(x => x.DayOfWeek);
         foreach (var day in model.Days)
         {
@@ -90,6 +93,7 @@ public class ClinicController(ApplicationDbContext context) : Controller
             hour.EndTime = day.IsClosed ? TimeOnly.MinValue : day.EndTime!.Value;
         }
         await context.SaveChangesAsync();
+        await transaction.CommitAsync();
         TempData["Success"] = "Çalışma saatleri güncellendi.";
         return RedirectToAction(nameof(Index));
     }

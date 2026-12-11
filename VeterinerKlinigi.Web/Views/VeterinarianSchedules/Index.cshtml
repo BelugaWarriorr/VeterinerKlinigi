@@ -1,0 +1,39 @@
+@model VeterinerKlinigi.Web.ViewModels.VeterinarianScheduleViewModel
+@using VeterinerKlinigi.Web.ViewModels
+@{ ViewData["Title"] = "Hizmetler ve Müsaitlik"; }
+<div class="py-4">
+    <h1 class="h2">@Model.FullName — Hizmetler ve Müsaitlik</h1>
+    <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-outline-secondary mb-3">Veteriner listesi</a>
+    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+    <section class="card mb-4"><div class="card-body">
+        <h2 class="h4">Verdiği hizmetler</h2>
+        <form asp-action="Assignments" asp-route-id="@Model.Id" method="post">
+            @foreach (var item in Model.Services)
+            {
+                <div class="form-check mb-2">
+                    <input type="checkbox" class="form-check-input" id="service-@item.Id" name="serviceIds" value="@item.Id" checked="@item.Selected" disabled="@(!item.IsActive && !item.Selected)" />
+                    <label class="form-check-label" for="service-@item.Id">@item.Name @(!item.IsActive ? "(Pasif)" : "")</label>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">Hizmetleri kaydet</button>
+        </form>
+    </div></section>
+    <section class="card"><div class="card-body">
+        <h2 class="h4">Haftalık müsaitlik</h2>
+        <p class="text-muted">Aralıklar haftalık olarak tekrar eder. Klinik saatleri içinde olmalı ve çakışmamalıdır.</p>
+        <a asp-action="Availability" asp-route-id="@Model.Id" class="btn btn-primary mb-3">Müsaitlik ekle</a>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Gün</th><th>Başlangıç</th><th>Bitiş</th><th>İşlemler</th></tr></thead><tbody>
+        @foreach (var item in Model.Intervals)
+        {
+            <tr><td>@ClinicWorkingDayViewModel.DayName(item.DayOfWeek)</td><td>@item.StartTime.ToString("HH:mm")</td><td>@item.EndTime.ToString("HH:mm")</td><td>
+                <a asp-action="Availability" asp-route-id="@Model.Id" asp-route-intervalId="@item.Id" class="btn btn-outline-primary btn-sm">Düzenle</a>
+                <form asp-action="DeleteAvailability" asp-route-id="@Model.Id" asp-route-intervalId="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Müsaitlik silinsin mi?');">
+                    <button class="btn btn-outline-danger btn-sm" type="submit">Sil</button>
+                </form>
+            </td></tr>
+        }
+        </tbody></table></div>
+        @if (Model.Intervals.Count == 0) { <p>Henüz müsaitlik tanımlanmamış.</p> }
+    </div></section>
+</div>
