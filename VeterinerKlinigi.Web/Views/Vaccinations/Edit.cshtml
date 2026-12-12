@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.ViewModels.VaccinationFormViewModel
+@{ ViewData["Title"] = "Aşı kaydını düzenle"; var recordId = (int)ViewData["RecordId"]!; }
+<h1>Aşı kaydını düzenle — @(ViewData["PetName"])</h1>
+<div class="row"><div class="col-md-6"><form asp-action="Edit" asp-route-id="@recordId" method="post"><partial name="_VaccinationForm" model="Model"/></form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial"/> }

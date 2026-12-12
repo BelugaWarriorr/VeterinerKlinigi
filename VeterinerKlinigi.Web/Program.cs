@@ -43,6 +43,8 @@ VeterinerKlinigi.Web.Authorization.AuditSecurityExtensions.AddAuditSecurity(buil
 
 builder.Services.AddScoped<VeterinerKlinigi.Web.Services.PetService>();
 
+builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VaccinationService>();
+
 var app = builder.Build();
 
 // HTTP request pipeline

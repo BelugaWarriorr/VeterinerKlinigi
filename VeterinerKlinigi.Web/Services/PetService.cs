@@ -20,7 +20,7 @@ public class PetService(ApplicationDbContext db, UserManager<IdentityUser> users
         && users.GetUserId(actor) is { Length: > 0 } id
             ? id : throw new UnauthorizedAccessException();
 
-    private IQueryable<Pet> Owned(ClaimsPrincipal actor)
+    internal IQueryable<Pet> Owned(ClaimsPrincipal actor)
     {
         var ownerId = OwnerId(actor);
         return db.Pets.Where(p => p.OwnerId == ownerId);
@@ -69,6 +69,8 @@ public class PetService(ApplicationDbContext db, UserManager<IdentityUser> users
         var pet = await Owned(actor).SingleOrDefaultAsync(p => p.Id == id);
         if (pet is null) return new(false, Missing: true);
         if (Validate(input) is { } error) return new(false, Error: error);
+        if (await db.Vaccinations.AnyAsync(v => v.PetId == id && v.VaccinationDate < input.BirthDate!.Value))
+            return new(false, Error: "Doğum tarihi mevcut aşı kayıtlarından sonra olamaz.");
         Apply(pet, input);
         await db.SaveChangesAsync();
         return new(true);

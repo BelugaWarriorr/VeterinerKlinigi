@@ -1,0 +1,19 @@
+@model VeterinerKlinigi.Web.Services.VaccinationListDto
+@{ ViewData["Title"] = "Aşı kayıtları"; var today = DateOnly.FromDateTime(DateTime.Now); }
+<h1>Aşı kayıtları — @Model.Pet.Name</h1>
+<p><a asp-action="Create" asp-route-id="@Model.Pet.Id" class="btn btn-primary">Aşı ekle</a> <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.Pet.Id" class="btn btn-outline-secondary">Hayvana dön</a></p>
+@if (TempData["Success"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+@if (Model.Vaccinations.Count == 0) { <div class="alert alert-info">Henüz aşı kaydı yok.</div> }
+else {
+    <div class="table-responsive"><table class="table table-striped align-middle" id="vaccination-list">
+        <thead><tr><th>Aşı adı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>Doz durumu</th><th>İşlemler</th></tr></thead>
+        <tbody>
+        @foreach (var row in Model.Vaccinations) {
+            var next = row.NextDoseDate;
+            var status = !next.HasValue ? "Belirtilmedi" : next.Value < today ? "Tarihi geçti" : next.Value == today ? "Bugün" : next.Value <= today.AddDays(30) ? "Yaklaşıyor" : "Planlandı";
+            <tr><td>@row.VaccineName</td><td>@row.VaccinationDate.ToString("dd.MM.yyyy")</td><td>@(row.NextDoseDate?.ToString("dd.MM.yyyy") ?? "—")</td><td>@status</td>
+            <td class="text-nowrap"><a asp-action="Details" asp-route-id="@row.Id" class="btn btn-sm btn-outline-primary">Detay</a> <a asp-action="Edit" asp-route-id="@row.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a> <a asp-action="Delete" asp-route-id="@row.Id" class="btn btn-sm btn-outline-danger">Sil</a></td></tr>
+        }
+        </tbody>
+    </table></div>
+}

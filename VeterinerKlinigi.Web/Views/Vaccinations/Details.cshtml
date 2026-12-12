@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.Services.VaccinationDto
+@{ ViewData["Title"] = "Aşı detayı"; }
+<h1>Aşı detayı</h1>
+<dl class="row"><dt class="col-sm-3">Hayvan</dt><dd class="col-sm-9">@Model.PetName</dd><dt class="col-sm-3">Aşı adı</dt><dd class="col-sm-9">@Model.VaccineName</dd><dt class="col-sm-3">Yapıldığı tarih</dt><dd class="col-sm-9">@Model.VaccinationDate.ToString("dd.MM.yyyy")</dd><dt class="col-sm-3">Sonraki doz</dt><dd class="col-sm-9">@(Model.NextDoseDate?.ToString("dd.MM.yyyy") ?? "Belirtilmedi")</dd></dl>
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a> <a asp-action="Index" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">Listeye dön</a>

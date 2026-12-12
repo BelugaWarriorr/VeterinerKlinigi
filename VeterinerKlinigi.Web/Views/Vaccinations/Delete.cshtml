@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.Services.VaccinationDto
+@{ ViewData["Title"] = "Aşı kaydını sil"; }
+<h1>Aşı kaydını sil</h1>
+<p>@Model.PetName adlı hayvanın <strong>@Model.VaccineName</strong> aşı kaydını silmek istediğinizden emin misiniz?</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post"><button type="submit" class="btn btn-danger">Sil</button> <a asp-action="Index" asp-route-id="@Model.PetId" class="btn btn-outline-secondary">Vazgeç</a></form>
