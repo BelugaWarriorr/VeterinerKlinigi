@@ -1,0 +1,12 @@
+@page
+@model VeterinerKlinigi.Web.Areas.Identity.Pages.Account.Manage.EmailModel
+@{ ViewData["Title"] = "E-posta bilgileri"; ViewData["ActivePage"] = "Email"; }
+<h3>@ViewData["Title"]</h3>
+<div class="alert alert-info" id="account-email-readonly">
+    E-posta adresi hesap kimliği olarak kullanılır. E-posta gönderim altyapısı kurulana kadar e-posta değişikliği kapalıdır.
+</div>
+<div class="mb-3">
+    <label for="current-email" class="form-label">Mevcut e-posta</label>
+    <input id="current-email" class="form-control" value="@Model.CurrentEmail" readonly />
+</div>
+<a href="/Identity/Account/Manage" class="btn btn-outline-secondary">Hesap ayarlarına dön</a>

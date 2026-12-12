@@ -1,3 +1,4 @@
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuditAuthorization
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,7 +31,7 @@
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
                         }
-                        @if (User.IsInRole(VeterinerKlinigi.Web.Constants.RoleNames.Veteriner))
+                        @if ((await AuditAuthorization.AuthorizeAsync(User, null, VeterinerKlinigi.Web.Authorization.ActiveVeterinarianRequirement.PolicyName)).Succeeded)
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="VeterinarianDashboard" asp-action="Index">Veteriner Paneli</a></li>
                         }

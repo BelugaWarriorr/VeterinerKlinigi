@@ -67,8 +67,8 @@ public class VeterinarianProfileService(ApplicationDbContext db, UserManager<Ide
             var result = input.IsActive ? await users.AddToRoleAsync(vet.User, RoleNames.Veteriner)
                 : await users.RemoveFromRoleAsync(vet.User, RoleNames.Veteriner);
             if (!result.Succeeded) return Failure(result);
-            result = await users.UpdateSecurityStampAsync(vet.User);
-            if (!result.Succeeded) return Failure(result);
+            // Role-only changes are refreshed on each request by Identity.
+            // Do not revoke a valid login merely because the work status changed.
         }
         vet.FullName = input.FullName.Trim();
         vet.Specializations = input.Specializations.Trim();

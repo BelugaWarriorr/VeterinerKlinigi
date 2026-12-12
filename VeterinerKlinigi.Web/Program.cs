@@ -39,6 +39,8 @@ builder.Services.AddAuthorization(options =>
             .AddRequirements(new VeterinerKlinigi.Web.Authorization.ActiveVeterinarianRequirement()));
 });
 
+VeterinerKlinigi.Web.Authorization.AuditSecurityExtensions.AddAuditSecurity(builder.Services);
+
 var app = builder.Build();
 
 // HTTP request pipeline
@@ -56,6 +58,7 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 // Authentication and authorization
+VeterinerKlinigi.Web.Authorization.AuditSecurityExtensions.UseAuditSecurityPages(app);
 app.UseAuthentication();
 app.UseAuthorization();
 
