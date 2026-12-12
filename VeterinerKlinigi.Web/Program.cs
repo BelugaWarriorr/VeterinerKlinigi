@@ -41,6 +41,8 @@ builder.Services.AddAuthorization(options =>
 
 VeterinerKlinigi.Web.Authorization.AuditSecurityExtensions.AddAuditSecurity(builder.Services);
 
+builder.Services.AddScoped<VeterinerKlinigi.Web.Services.PetService>();
+
 var app = builder.Build();
 
 // HTTP request pipeline

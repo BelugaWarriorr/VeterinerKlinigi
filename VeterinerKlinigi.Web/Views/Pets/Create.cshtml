@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.ViewModels.PetFormViewModel
+@{ ViewData["Title"] = "Hayvan ekle"; }
+<h1>Hayvan ekle</h1>
+<div class="row"><div class="col-md-6"><form asp-action="Create" method="post"><partial name="_PetForm" model="Model"/></form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial"/> }

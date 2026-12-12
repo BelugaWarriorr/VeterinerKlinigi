@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.ViewModels.PetFormViewModel
+@{ ViewData["Title"] = "Hayvanı düzenle"; var petId = (int)ViewData["PetId"]!; }
+<h1>Hayvanı düzenle</h1>
+<div class="row"><div class="col-md-6"><form asp-action="Edit" asp-route-id="@petId" method="post"><partial name="_PetForm" model="Model"/></form></div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial"/> }

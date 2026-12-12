@@ -1,0 +1,10 @@
+@model VeterinerKlinigi.Web.Services.PetDto
+@{ ViewData["Title"] = "Hayvan sil"; }
+<h1>Hayvan sil</h1>
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@if (Model.HasHistory) { <div class="alert alert-warning">Aşı veya randevu geçmişi olan hayvan silinemez.</div> }
+else { <p><strong>@Model.Name</strong> adlı hayvanı silmek istediğinizden emin misiniz?</p> }
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post">
+    @if (!Model.HasHistory) { <button type="submit" class="btn btn-danger">Sil</button> }
+    <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+</form>
