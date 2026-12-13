@@ -1,0 +1,43 @@
+(() => {
+    'use strict';
+    const box = document.getElementById('appointment-availability');
+    if (!box) return;
+    const pet = document.getElementById('PetId'), service = document.getElementById('ServiceId'),
+        vet = document.getElementById('VeterinarianId'), date = document.getElementById('Date'),
+        time = document.getElementById('StartTime'), message = document.getElementById('slot-message'),
+        buttons = document.getElementById('slot-buttons');
+    let request = 0;
+    async function refresh() {
+        const version = ++request;
+        buttons.replaceChildren();
+        if (!pet.value || !service.value || !vet.value || !date.value) {
+            message.textContent = 'Hayvan, hizmet, veteriner ve tarih seçiniz.';
+            return;
+        }
+        const query = new URLSearchParams({petId: pet.value, serviceId: service.value, veterinarianId: vet.value, date: date.value});
+        if (box.dataset.editId) query.set('appointmentId', box.dataset.editId);
+        message.textContent = 'Uygun saatler sorgulanıyor…';
+        try {
+            const response = await fetch(`${box.dataset.url}?${query}`, {credentials: 'same-origin', cache: 'no-store'});
+            if (version !== request) return;
+            if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) {
+                message.textContent = 'Uygun saatler alınamadı. Seçimlerinizi ve oturumunuzu kontrol ediniz.';
+                return;
+            }
+            const data = await response.json();
+            if (version !== request) return;
+            message.textContent = `${data.durationMinutes} dk · ${Number(data.price).toLocaleString('tr-TR', {minimumFractionDigits: 2})} TL · ${data.slots.length ? 'Uygun bir saat seçiniz.' : 'Uygun saat bulunamadı.'}`;
+            for (const slot of data.slots) {
+                const button = document.createElement('button');
+                button.type = 'button'; button.className = 'btn btn-sm btn-outline-primary';
+                button.textContent = `${slot.startTime}–${slot.endTime}`;
+                button.addEventListener('click', () => { time.value = slot.startTime; time.dispatchEvent(new Event('change', {bubbles: true})); });
+                buttons.append(button);
+            }
+        } catch {
+            if (version === request) message.textContent = 'Uygun saatler alınamadı. Sunucu kayıt sırasında yeniden doğrulayacaktır.';
+        }
+    }
+    for (const field of [pet, service, vet, date]) field.addEventListener('change', () => { time.value = ''; refresh(); });
+    refresh();
+})();

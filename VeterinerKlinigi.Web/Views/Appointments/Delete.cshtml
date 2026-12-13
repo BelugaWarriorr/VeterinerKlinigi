@@ -1,0 +1,5 @@
+@model VeterinerKlinigi.Web.Services.AppointmentDto
+@{ ViewData["Title"] = "Randevuyu sil"; }
+<h1>Randevuyu sil</h1>
+<p>@Model.PetName için @Model.VeterinarianName ile @Model.StartDateTime.ToString("dd.MM.yyyy HH:mm") tarihindeki bekleyen randevuyu silmek istediğinizden emin misiniz?</p>
+<form asp-action="Delete" asp-route-id="@Model.Id" method="post"><button type="submit" class="btn btn-danger">Sil</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a></form>

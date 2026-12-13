@@ -1,0 +1,15 @@
+@model VeterinerKlinigi.Web.Services.AppointmentDto
+@{ ViewData["Title"] = "Randevu detayı"; }
+<h1>Randevu detayı</h1>
+<dl class="row">
+<dt class="col-sm-3">Hayvan</dt><dd class="col-sm-9">@Model.PetName</dd>
+<dt class="col-sm-3">Hizmet</dt><dd class="col-sm-9">@Model.ServiceName</dd>
+<dt class="col-sm-3">Veteriner</dt><dd class="col-sm-9">@Model.VeterinarianName</dd>
+<dt class="col-sm-3">Tarih ve saat</dt><dd class="col-sm-9">@Model.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @Model.EndDateTime.ToString("HH:mm")</dd>
+<dt class="col-sm-3">Süre</dt><dd class="col-sm-9">@Model.DurationMinutes dk</dd>
+<dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@Model.Price.ToString("0.00") TL</dd>
+<dt class="col-sm-3">Durum</dt><dd class="col-sm-9">@Model.StatusText</dd>
+@if (Model.Status == VeterinerKlinigi.Web.Enums.AppointmentStatus.Completed) { <dt class="col-sm-3">Muayene notu</dt><dd class="col-sm-9" style="white-space: pre-wrap">@(Model.ExaminationNote ?? "Henüz not yok.")</dd> }
+</dl>
+@if (Model.CanChange) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a> <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a> }
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>

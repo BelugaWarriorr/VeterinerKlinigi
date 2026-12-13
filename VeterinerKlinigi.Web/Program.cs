@@ -45,6 +45,16 @@ builder.Services.AddScoped<VeterinerKlinigi.Web.Services.PetService>();
 
 builder.Services.AddScoped<VeterinerKlinigi.Web.Services.VaccinationService>();
 
+builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+builder.Services.AddOptions<VeterinerKlinigi.Web.Services.AppointmentSettings>()
+    .BindConfiguration("AppointmentSettings")
+    .Validate(s => s.MaxAdvanceDays >= 1 && s.MaxAdvanceDays <= 90 && s.SlotIntervalMinutes == 15,
+        "Invalid appointment settings.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<VeterinerKlinigi.Web.Services.AppointmentClock>();
+builder.Services.AddScoped<VeterinerKlinigi.Web.Services.AppointmentService>();
+builder.Services.AddHostedService<VeterinerKlinigi.Web.Services.AppointmentExpiryWorker>();
+
 var app = builder.Build();
 
 // HTTP request pipeline
