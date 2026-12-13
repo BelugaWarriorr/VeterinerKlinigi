@@ -4,6 +4,7 @@
 @{ ViewData["Title"] = "Veteriner Paneli"; var culture = CultureInfo.GetCultureInfo("tr-TR"); }
 <div class="py-4" id="vet-dashboard">
     <h1>Veteriner Paneli</h1>
+    <p><a asp-controller="AppointmentManagement" asp-action="Index" class="btn btn-primary">Randevularımı yönet</a></p>
     <p class="text-muted">Kendi profilinizi, hizmetlerinizi ve haftalık çalışma programınızı görüntüleyin.</p>
     <section class="card mb-4" id="dashboard-profile">
         <div class="card-body">

@@ -1,0 +1,13 @@
+@model VeterinerKlinigi.Web.Services.PetExaminationHistory
+@{ ViewData["Title"] = "Muayene geçmişi"; }
+<h1>@Model.Pet.Name — Muayene geçmişi</h1>
+@if (Model.Appointments.Count == 0) { <div class="alert alert-info">Henüz tamamlanmış muayene yok.</div> }
+@foreach (var item in Model.Appointments) {
+    <article class="card mb-3"><div class="card-body">
+        <h2 class="h5">@item.ServiceName — @item.StartDateTime.ToString("dd.MM.yyyy HH:mm")</h2>
+        <p class="text-muted">@item.VeterinarianName</p>
+        <p style="white-space: pre-wrap">@(item.ExaminationNote ?? "Henüz not yok.")</p>
+        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Randevu detayı</a>
+    </div></article>
+}
+<a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.Pet.Id" class="btn btn-outline-secondary">Hayvana dön</a>

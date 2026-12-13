@@ -1,0 +1,33 @@
+@model VeterinerKlinigi.Web.Services.AppointmentStaffPage
+@using VeterinerKlinigi.Web.Enums
+@{ ViewData["Title"] = "Randevu yönetimi"; var item = Model.Appointment; }
+<h1>Randevu yönetimi</h1>
+@if (TempData["Success"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<dl class="row">
+<dt class="col-sm-3">Hayvan</dt><dd class="col-sm-9">@item.PetName (#@item.PetId)</dd>
+<dt class="col-sm-3">Hizmet</dt><dd class="col-sm-9">@item.ServiceName</dd>
+<dt class="col-sm-3">Veteriner</dt><dd class="col-sm-9">@item.VeterinarianName</dd>
+<dt class="col-sm-3">Tarih ve saat</dt><dd class="col-sm-9">@item.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @item.EndDateTime.ToString("HH:mm")</dd>
+<dt class="col-sm-3">Süre</dt><dd class="col-sm-9">@item.DurationMinutes dk</dd>
+<dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@item.Price.ToString("0.00") TL</dd>
+<dt class="col-sm-3">Durum</dt><dd class="col-sm-9">@item.StatusText</dd>
+@if (item.Status == AppointmentStatus.Completed) { <dt class="col-sm-3">Muayene notu</dt><dd class="col-sm-9" style="white-space: pre-wrap">@(item.ExaminationNote ?? "Henüz not yok.")</dd> }
+</dl>
+<div class="d-flex flex-wrap gap-2 mb-3">
+@if (Model.CanDecide) {
+    <form asp-action="Approve" asp-route-id="@item.Id" method="post"><button type="submit" class="btn btn-success">Onayla</button></form>
+    <form asp-action="Reject" asp-route-id="@item.Id" method="post"><button type="submit" class="btn btn-outline-danger">Reddet</button></form>
+}
+@if (Model.CanCancel) { <form asp-action="Cancel" asp-route-id="@item.Id" method="post"><button type="submit" class="btn btn-outline-danger">İptal et</button></form> }
+@if (Model.CanDelete) { <form asp-action="Delete" asp-route-id="@item.Id" method="post" onsubmit="return confirm('Kapalı randevu kaydı kalıcı olarak silinsin mi?');"><button type="submit" class="btn btn-danger">Kalıcı sil</button></form> }
+</div>
+@if (Model.CanComplete || Model.CanSaveNote) {
+    <form asp-action="@(Model.CanComplete ? "Complete" : "SaveNote")" asp-route-id="@item.Id" method="post" class="mb-3">
+        <label for="examinationNote" class="form-label">Muayene notu (en fazla 4000 karakter)</label>
+        @if (Model.CanSaveNote) { <textarea id="examinationNote" name="examinationNote" class="form-control mb-2" rows="6" maxlength="4000" required>@item.ExaminationNote</textarea> }
+        else { <textarea id="examinationNote" name="examinationNote" class="form-control mb-2" rows="6" maxlength="4000"></textarea> }
+        <button type="submit" class="btn btn-primary">@(Model.CanComplete ? "Muayeneyi tamamla" : "Notu kaydet")</button>
+    </form>
+}
+<a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>

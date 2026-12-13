@@ -1,4 +1,5 @@
 @model VeterinerKlinigi.Web.Services.AppointmentDto
+@inject VeterinerKlinigi.Web.Services.AppointmentClock Clock
 @{ ViewData["Title"] = "Randevu detayı"; }
 <h1>Randevu detayı</h1>
 <dl class="row">
@@ -12,4 +13,7 @@
 @if (Model.Status == VeterinerKlinigi.Web.Enums.AppointmentStatus.Completed) { <dt class="col-sm-3">Muayene notu</dt><dd class="col-sm-9" style="white-space: pre-wrap">@(Model.ExaminationNote ?? "Henüz not yok.")</dd> }
 </dl>
 @if (Model.CanChange) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a> <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a> }
+@if (Model.Status == VeterinerKlinigi.Web.Enums.AppointmentStatus.Approved && Model.StartDateTime > Clock.Now) {
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Randevu iptal edilsin mi?');"><button type="submit" class="btn btn-outline-danger">İptal et</button></form>
+}
 <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>

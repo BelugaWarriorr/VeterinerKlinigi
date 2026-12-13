@@ -34,8 +34,15 @@ public record AppointmentSlot(int VeterinarianId, string VeterinarianName, strin
 public record AppointmentAvailability(IReadOnlyList<AppointmentSlot> Slots, int DurationMinutes = 0, decimal Price = 0,
     string? Code = null, string? Error = null);
 
-public class AppointmentService(ApplicationDbContext db, PetService pets, AppointmentClock clock)
+public partial class AppointmentService
 {
+    private readonly ApplicationDbContext db;
+    private readonly PetService pets;
+    private readonly AppointmentClock clock;
+    public AppointmentService(ApplicationDbContext db, PetService pets, AppointmentClock clock)
+    {
+        this.db = db; this.pets = pets; this.clock = clock;
+    }
     // A principal supplied by the authenticated transport is required for every member operation.
     private IQueryable<Appointment> Owned(ClaimsPrincipal actor)
     {

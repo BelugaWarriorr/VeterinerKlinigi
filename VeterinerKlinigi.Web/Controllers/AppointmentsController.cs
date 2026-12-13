@@ -86,6 +86,21 @@ public class AppointmentsController(AppointmentService appointments) : Controlle
         if (!result.Success) return Conflict(result.Error);
         TempData["Success"] = "Randevu silindi."; return RedirectToAction(nameof(Index));
     }
+    [HttpGet]
+    public async Task<IActionResult> History([FromRoute] int id)
+    {
+        var history = await appointments.PetHistoryAsync(User, id);
+        return history is null ? NotFound() : View(history);
+    }
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> Cancel([FromRoute] int id)
+    {
+        var result = await appointments.CancelMemberAsync(User, id);
+        if (result.Missing) return NotFound();
+        if (!result.Success) return Conflict(result.Error);
+        TempData["Success"] = "Randevu iptal edildi.";
+        return RedirectToAction(nameof(Index));
+    }
     // Same-origin MVC lookup. The shared service will also back the dedicated REST API.
     [HttpGet]
     public async Task<IActionResult> AvailableSlots(int petId, int serviceId, DateOnly? date, int? veterinarianId, int? appointmentId)
