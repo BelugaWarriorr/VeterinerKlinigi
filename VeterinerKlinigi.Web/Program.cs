@@ -79,7 +79,8 @@ app.UseAuthorization();
 // Static assets
 app.MapStaticAssets();
 
-// MVC routing
+// Attribute-routed REST API and conventional MVC routing
+app.MapControllers();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")

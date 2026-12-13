@@ -50,17 +50,44 @@ public partial class AppointmentService
         return db.Appointments.Where(a => ownedPets.Any(p => p.Id == a.PetId));
     }
 
-    private IQueryable<AppointmentDto> Project(IQueryable<Appointment> query)
+    private IQueryable<AppointmentDto> Project(IQueryable<Appointment> query, DateTime? nextDay = null)
     {
-        var tomorrow = clock.Today.AddDays(1).ToDateTime(TimeOnly.MinValue);
+        var tomorrow = nextDay ?? clock.Today.AddDays(1).ToDateTime(TimeOnly.MinValue);
         return query.AsNoTracking().Select(a => new AppointmentDto(a.Id, a.PetId, a.Pet.Name,
             a.ServiceId, a.Service.Name, a.VeterinarianId, a.Veterinarian.FullName,
             a.StartDateTime, a.EndDateTime, a.DurationMinutes, a.Price,
             a.Status == AppointmentStatus.Pending && a.StartDateTime < tomorrow
                 ? AppointmentStatus.Cancelled : a.Status, a.ExaminationNote));
     }
-    public Task<List<AppointmentDto>> ListAsync(ClaimsPrincipal actor) =>
-        Project(Owned(actor).OrderByDescending(a => a.StartDateTime).ThenByDescending(a => a.Id)).ToListAsync();
+    // Apply ownership and optional LINQ filters before DTO projection and database execution.
+    // Use one date boundary for filtering and presentation of logically expired bookings.
+    public Task<List<AppointmentDto>> ListAsync(ClaimsPrincipal actor, int? petId = null,
+        int? serviceId = null, int? veterinarianId = null, AppointmentStatus? status = null,
+        DateOnly? from = null, DateOnly? to = null)
+    {
+        var query = Owned(actor);
+        var tomorrow = clock.Today.AddDays(1).ToDateTime(TimeOnly.MinValue);
+        if (petId.HasValue) query = query.Where(a => a.PetId == petId.Value);
+        if (serviceId.HasValue) query = query.Where(a => a.ServiceId == serviceId.Value);
+        if (veterinarianId.HasValue) query = query.Where(a => a.VeterinarianId == veterinarianId.Value);
+        if (status == AppointmentStatus.Pending)
+            query = query.Where(a => a.Status == AppointmentStatus.Pending && a.StartDateTime >= tomorrow);
+        else if (status == AppointmentStatus.Cancelled)
+            query = query.Where(a => a.Status == AppointmentStatus.Cancelled ||
+                (a.Status == AppointmentStatus.Pending && a.StartDateTime < tomorrow));
+        else if (status.HasValue) query = query.Where(a => a.Status == status.Value);
+        if (from.HasValue)
+        {
+            var start = from.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(a => a.StartDateTime >= start);
+        }
+        if (to.HasValue)
+        {
+            var end = to.Value.ToDateTime(TimeOnly.MaxValue);
+            query = query.Where(a => a.StartDateTime <= end);
+        }
+        return Project(query.OrderByDescending(a => a.StartDateTime).ThenByDescending(a => a.Id), tomorrow).ToListAsync();
+    }
     public Task<AppointmentDto?> FindAsync(ClaimsPrincipal actor, int id) =>
         Project(Owned(actor).Where(a => a.Id == id)).SingleOrDefaultAsync();
 
