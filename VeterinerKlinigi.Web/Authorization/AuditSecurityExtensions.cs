@@ -15,7 +15,8 @@ public static class AuditSecurityExtensions
             var originalLoginRedirect = options.Events.OnRedirectToLogin;
             options.Events.OnRedirectToLogin = context =>
             {
-                if (!context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+                if (!context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase) &&
+                    !context.Request.Path.StartsWithSegments("/mcp", StringComparison.OrdinalIgnoreCase))
                     return originalLoginRedirect(context);
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 context.Response.Headers.CacheControl = "no-store";

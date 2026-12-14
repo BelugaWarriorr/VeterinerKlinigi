@@ -55,6 +55,10 @@ builder.Services.AddSingleton<VeterinerKlinigi.Web.Services.AppointmentClock>();
 builder.Services.AddScoped<VeterinerKlinigi.Web.Services.AppointmentService>();
 builder.Services.AddHostedService<VeterinerKlinigi.Web.Services.AppointmentExpiryWorker>();
 
+// The same SDK and HTTP registration passed the disposable preflight test.
+builder.Services.AddMcpServer().WithHttpTransport()
+    .WithTools<VeterinerKlinigi.Web.Mcp.ClinicTools>();
+
 var app = builder.Build();
 
 // HTTP request pipeline
@@ -67,6 +71,26 @@ else
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+
+// Local development MCP only. Reject browser-origin requests (including cross-origin
+// cookie requests) and non-loopback hosts before routing or executing a tool.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/mcp", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        var host = context.Request.Host.Host;
+        if (!app.Environment.IsDevelopment() ||
+            context.Connection.RemoteIpAddress is not { } ip || !System.Net.IPAddress.IsLoopback(ip) ||
+            (host != "127.0.0.1" && !string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)) ||
+            context.Request.Headers.ContainsKey("Origin"))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
+    }
+    await next(context);
+});
 
 app.UseHttpsRedirection();
 app.UseRouting();
@@ -101,5 +125,9 @@ using (var scope = app.Services.CreateScope())
         await ClinicDataSeeder.SeedAsync(context);
     }
 }
+
+// MCP authentication uses the existing ASP.NET Core Identity application cookie.
+app.MapMcp("/mcp").RequireAuthorization(policy => policy.RequireAuthenticatedUser()
+    .RequireRole(VeterinerKlinigi.Web.Constants.RoleNames.Uye));
 
 app.Run();
