@@ -1,0 +1,25 @@
+@page
+@model VeterinerKlinigi.Web.Areas.Identity.Pages.Account.Manage.DeletePersonalDataModel
+@{ ViewData["Title"] = "Hesap silme"; ViewData["ActivePage"] = "PersonalData"; }
+<h3>@ViewData["Title"]</h3>
+@if (!Model.CanDelete)
+{
+    <div id="account-delete-blocked" class="alert alert-warning">@Model.Reason</div>
+}
+else
+{
+    <div class="alert alert-danger">Hesabınız kalıcı olarak silinecektir. Bu işlem geri alınamaz.</div>
+}
+<form method="post">
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+    @if (Model.CanDelete)
+    {
+        <div class="mb-3">
+            <label for="delete-password" class="form-label">Mevcut parola</label>
+            <input id="delete-password" name="Input.Password" type="password" class="form-control" autocomplete="current-password" required />
+        </div>
+        <button id="account-delete-submit" type="submit" class="btn btn-danger">Hesabımı kalıcı olarak sil</button>
+    }
+</form>
+<a href="/Identity/Account/Manage/PersonalData" class="btn btn-outline-secondary mt-3">Geri dön</a>
