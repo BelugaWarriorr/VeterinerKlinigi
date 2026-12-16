@@ -16,9 +16,9 @@ public static class ClinicDataSeeder
         var clinic = new Clinic
         {
             Name = "Pati Veteriner Kliniği",
-            Address = "Örnek klinik adresi, Sakarya",
-            Phone = "0000000000",
-            Email = "klinik@example.com"
+            Address = "Sakarya, Türkiye (temsili klinik)",
+            Phone = "000 000 00 00",
+            Email = "iletisim@example.com"
         };
 
         foreach (var day in Enum.GetValues<DayOfWeek>())

@@ -11,7 +11,7 @@ else {
         <thead><tr><th>Ad</th><th>Tür</th><th>Irk</th><th>Doğum tarihi</th><th>Kilo (kg)</th><th>İşlemler</th></tr></thead>
         <tbody>
         @foreach (var pet in Model) {
-            <tr><td>@pet.Name</td><td>@pet.Species</td><td>@pet.Breed</td><td>@pet.BirthDate.ToString("dd.MM.yyyy")</td><td>@pet.Weight.ToString("0.##", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))</td>
+            <tr><td>@pet.Name</td><td>@pet.Species</td><td>@pet.Breed</td><td>@pet.BirthDate.ToString("dd.MM.yyyy")</td><td>@pet.Weight.ToString("0.###", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))</td>
             <td class="text-nowrap"><a asp-controller="Vaccinations" asp-action="Index" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Aşı kayıtları</a> <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Detay</a> <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a> <a asp-action="Delete" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-danger">Sil</a></td></tr>
         }
         </tbody>

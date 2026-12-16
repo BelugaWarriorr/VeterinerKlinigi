@@ -1,0 +1,40 @@
+@page
+@model VeterinerKlinigi.Web.Areas.Identity.Pages.Account.LoginModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{ ViewData["Title"] = "Giriş yap"; }
+<div class="card pati-auth-card shadow-sm">
+    <div class="card-body p-4">
+        <div class="text-center mb-4">
+            <img src="~/images/pati-mark.svg" asp-append-version="true" alt="" class="pati-auth-logo mb-3" />
+            <h1 class="h2 mb-2">Tekrar hoş geldiniz</h1>
+            <p class="text-muted mb-0">Hesabınıza erişmek için giriş yapın.</p>
+        </div>
+        <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl" asp-antiforgery="true">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" placeholder="ornek@example.com" />
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+            <div class="form-check mb-4">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+            <button id="login-submit" type="submit" class="btn btn-primary w-100">Giriş yap</button>
+        </form>
+        <div class="d-flex flex-wrap justify-content-between gap-2 mt-3 small">
+            <a asp-page="./ForgotPassword">Şifremi unuttum</a>
+            <a asp-page="./ResendEmailConfirmation">Onay e-postasını yeniden gönder</a>
+        </div>
+        <hr class="my-4" />
+        <p class="text-center mb-0">Hesabınız yok mu? <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Üye olun</a></p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

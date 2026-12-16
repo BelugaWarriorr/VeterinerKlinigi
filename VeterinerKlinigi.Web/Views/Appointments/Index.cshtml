@@ -8,7 +8,7 @@ else {
 <div class="table-responsive"><table class="table table-striped align-middle" id="appointment-list">
 <thead><tr><th>Hayvan</th><th>Hizmet</th><th>Veteriner</th><th>Tarih ve saat</th><th>Süre</th><th>Ücret</th><th>Durum</th><th>İşlemler</th></tr></thead>
 <tbody>@foreach (var item in Model) {
-<tr><td>@item.PetName</td><td>@item.ServiceName</td><td>@item.VeterinarianName</td><td>@item.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @item.EndDateTime.ToString("HH:mm")</td><td>@item.DurationMinutes dk</td><td>@item.Price.ToString("0.00") TL</td><td>@item.StatusText</td>
+<tr><td>@item.PetName</td><td>@item.ServiceName</td><td>@item.VeterinarianName</td><td>@item.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @item.EndDateTime.ToString("HH:mm")</td><td>@item.DurationMinutes dk</td><td>@item.Price.ToString("0.00") TL</td><td data-status="@item.StatusText">@item.StatusText</td>
 <td class="text-nowrap"><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detay</a>
 @if (item.CanChange) { <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a> <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Sil</a> }
 </td></tr>

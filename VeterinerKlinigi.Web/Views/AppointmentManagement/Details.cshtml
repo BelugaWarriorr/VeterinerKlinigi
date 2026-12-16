@@ -11,7 +11,7 @@
 <dt class="col-sm-3">Tarih ve saat</dt><dd class="col-sm-9">@item.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @item.EndDateTime.ToString("HH:mm")</dd>
 <dt class="col-sm-3">Süre</dt><dd class="col-sm-9">@item.DurationMinutes dk</dd>
 <dt class="col-sm-3">Ücret</dt><dd class="col-sm-9">@item.Price.ToString("0.00") TL</dd>
-<dt class="col-sm-3">Durum</dt><dd class="col-sm-9">@item.StatusText</dd>
+<dt class="col-sm-3">Durum</dt><dd class="col-sm-9" data-status="@item.StatusText">@item.StatusText</dd>
 @if (item.Status == AppointmentStatus.Completed) { <dt class="col-sm-3">Muayene notu</dt><dd class="col-sm-9" style="white-space: pre-wrap">@(item.ExaminationNote ?? "Henüz not yok.")</dd> }
 </dl>
 <div class="d-flex flex-wrap gap-2 mb-3">

@@ -1,8 +1,57 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model VeterinerKlinigi.Web.ViewModels.ClinicHomeViewModel
+@using System.Globalization
+@using VeterinerKlinigi.Web.Constants
+@using VeterinerKlinigi.Web.ViewModels
+@inject Microsoft.AspNetCore.Authorization.IAuthorizationService AuditAuthorization
+@{
+    ViewData["Title"] = "Ana sayfa";
+    var culture = CultureInfo.GetCultureInfo("tr-TR");
+    var member = User.IsInRole(RoleNames.Uye);
+    var admin = User.IsInRole(RoleNames.Admin);
+    var vet = (await AuditAuthorization.AuthorizeAsync(User, null, VeterinerKlinigi.Web.Authorization.ActiveVeterinarianRequirement.PolicyName)).Succeeded;
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="pati-hero" id="clinic-home">
+    <div class="hero-copy">
+        <p class="pati-eyebrow">@Model.Name</p>
+        <h1>Sevimli dostlarınız için<br class="d-none d-lg-block" /> <span>özenli bir takip.</span></h1>
+        <p class="hero-description">Randevularınızı planlayın, evcil hayvanlarınızın aşı ve muayene geçmişini tek bir yerden takip edin.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+            @if (member) { <a class="btn btn-primary btn-lg" asp-controller="Appointments" asp-action="Create">Randevu al</a><a class="btn btn-outline-primary btn-lg" asp-controller="Pets" asp-action="Index">Hayvanlarım</a> }
+            else if (admin) { <a class="btn btn-primary btn-lg" asp-controller="Admin" asp-action="Index">Yönetim paneline git</a> }
+            else if (vet) { <a class="btn btn-primary btn-lg" asp-controller="VeterinarianDashboard" asp-action="Index">Veteriner paneline git</a> }
+            else if (User.Identity?.IsAuthenticated != true) { <a class="btn btn-primary btn-lg" asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Action("Create", "Appointments")">Randevu al</a><a class="btn btn-outline-primary btn-lg" asp-area="Identity" asp-page="/Account/Register">Üye ol</a> }
+            <a class="btn btn-link" href="#hizmetler">Hizmetleri incele</a>
+        </div>
+        <div class="hero-notes"><span>Çevrim içi randevu</span><span>Aşı takibi</span><span>Muayene geçmişi</span></div>
+    </div>
+    <div class="hero-art" aria-hidden="true"><img src="~/images/pati-hero.svg" alt="" width="520" height="410" /></div>
+</section>
+@if (member)
+{
+    <section class="quick-panel" aria-label="Üye işlemleri"><div><p class="pati-eyebrow">Üye alanı</p><h2>Hayvanlarınızın sağlık takibi</h2><p class="mb-0 text-muted">Kayıtlarınıza ve randevularınıza ulaşın.</p></div><div class="d-flex flex-wrap gap-2"><a class="btn btn-outline-primary" asp-controller="Pets" asp-action="Create">Hayvan ekle</a><a class="btn btn-primary" asp-controller="Appointments" asp-action="Index">Randevularım</a></div></section>
+}
+<section class="pati-section" id="hizmetler">
+    <div class="section-heading"><div><p class="pati-eyebrow">Klinik hizmetleri</p><h2>Dostunuzun ihtiyaçlarına yönelik bakım</h2></div><p>Aktif hizmetler, süreleri ve güncel ücretleri.</p></div>
+    @if (Model.Services.Count == 0) { <p class="alert alert-info">Henüz yayımlanmış hizmet bulunmuyor.</p> }
+    else
+    {
+        <div class="row g-3" id="public-services">
+            @foreach (var service in Model.Services)
+            {
+                <div class="col-sm-6 col-lg-4"><article class="card service-card h-100"><div class="card-body"><span class="service-mark" aria-hidden="true">+</span><h3 class="h5">@service.Name</h3><p class="text-muted">@(string.IsNullOrWhiteSpace(service.Description) ? "Klinik hizmeti" : service.Description)</p><div class="service-meta"><span>@service.DurationMinutes dk</span><strong>@service.Price.ToString("N2", culture) TL</strong></div></div></article></div>
+            }
+        </div>
+    }
+</section>
+<section class="pati-section" id="hekimler">
+    <div class="section-heading"><div><p class="pati-eyebrow">Ekibimiz</p><h2>Veteriner hekimlerimiz</h2></div><p>Hekimler ve uzmanlık alanları.</p></div>
+    @if (Model.Veterinarians.Count == 0) { <div class="alert alert-info">Henüz aktif veteriner hekim tanımlanmamış.</div> }
+    else { <div class="row g-3" id="public-veterinarians">@foreach (var clinician in Model.Veterinarians) { <div class="col-sm-6 col-lg-4"><article class="card h-100"><div class="card-body d-flex gap-3"><span class="vet-avatar" aria-hidden="true">VH</span><div><h3 class="h5 mb-1">@clinician.FullName</h3><p class="text-muted mb-0">@clinician.Specializations</p></div></div></article></div> }</div> }
+</section>
+<section class="pati-section row g-3" id="iletisim">
+    <div class="col-lg-7"><div class="card h-100"><div class="card-body"><p class="pati-eyebrow">Ziyaret planı</p><h2 class="h4">Çalışma saatleri</h2>
+        @if (Model.Hours.Count == 0) { <p class="text-muted">Çalışma saatleri henüz tanımlanmamış.</p> }
+        else { <div class="table-responsive"><table class="table hours-table" id="public-hours"><thead><tr><th scope="col">Gün</th><th scope="col">Saatler</th></tr></thead><tbody>@foreach (var hour in Model.Hours) { <tr><td>@ClinicWorkingDayViewModel.DayName(hour.Day)</td><td>@(hour.Closed ? "Kapalı" : $"{hour.Start:HH:mm} – {hour.End:HH:mm}")</td></tr> }</tbody></table></div> }
+    </div></div></div>
+    <div class="col-lg-5"><div class="card h-100 contact-card"><div class="card-body"><p class="pati-eyebrow">İletişim</p><h2 class="h4">@Model.Name</h2><dl class="contact-list"><dt>Adres</dt><dd>@(Model.Address ?? "Tanımlanmadı")</dd><dt>Telefon</dt><dd>@(Model.Phone ?? "Tanımlanmadı")</dd><dt>E-posta</dt><dd>@(Model.Email ?? "Tanımlanmadı")</dd></dl><p class="small text-muted mb-0">Bu uygulama eğitim amaçlıdır; örnek klinik bilgileri gerçek sağlık hizmeti ilanı değildir.</p></div></div></div>
+</section>

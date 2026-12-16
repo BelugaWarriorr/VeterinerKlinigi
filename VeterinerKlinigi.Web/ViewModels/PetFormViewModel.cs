@@ -3,6 +3,23 @@ using System.Globalization;
 
 namespace VeterinerKlinigi.Web.ViewModels;
 
+// Deliberately generous input limits, not veterinary reference intervals.
+public static class PetInputPolicy
+{
+    public const int GeneralYears = 200, CatYears = 40, DogYears = 40;
+    public const int GeneralKg = 1000, CatKg = 30, DogKg = 200;
+    public static (int Years, int Kg) Limits(string? species)
+    {
+        var value = (species ?? "").Trim().ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        return value switch
+        {
+            "kedi" or "cat" => (CatYears, CatKg),
+            "köpek" or "kopek" or "dog" => (DogYears, DogKg),
+            _ => (GeneralYears, GeneralKg)
+        };
+    }
+}
+
 public class PetFormViewModel : IValidatableObject
 {
     [Required(ErrorMessage = "Hayvan adı zorunludur.")]
@@ -26,19 +43,21 @@ public class PetFormViewModel : IValidatableObject
     public DateOnly? BirthDate { get; set; }
 
     [Required(ErrorMessage = "Kilo zorunludur.")]
-    [RegularExpression(@"^(?:[0-9]{1,4}(?:[.,][0-9]{1,2})?|10000(?:[.,]0{1,2})?)$", ErrorMessage = "En fazla iki ondalık basamaklı kilo giriniz.")]
+    [RegularExpression(@"^(?:[0-9]{1,4}(?:[.,][0-9]{1,3})?)$", ErrorMessage = "En fazla üç ondalık basamaklı kilo giriniz.")]
     [Display(Name = "Kilo (kg)")]
     public string Weight { get; set; } = "";
 
     public bool TryGetWeight(out decimal weight) =>
         decimal.TryParse(Weight?.Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out weight)
-        && weight >= 0.01m && weight <= 10000m;
+        && weight >= 0.001m && weight <= PetInputPolicy.Limits(Species).Kg;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
-        if (BirthDate is { } date && (date == default || date > DateOnly.FromDateTime(DateTime.Now)))
-            yield return new ValidationResult("Doğum tarihi gelecekte olamaz; geçerli bir tarih giriniz.", new[] { nameof(BirthDate) });
+        var today = DateOnly.FromDateTime(DateTime.Now);
+        var limits = PetInputPolicy.Limits(Species);
+        if (BirthDate is { } date && (date > today || date < today.AddYears(-limits.Years)))
+            yield return new ValidationResult($"Doğum tarihi gelecekte veya {limits.Years} yıldan daha eski olamaz.", new[] { nameof(BirthDate) });
         if (!TryGetWeight(out _))
-            yield return new ValidationResult("Kilo 0,01 ile 10.000 kg arasında olmalıdır.", new[] { nameof(Weight) });
+            yield return new ValidationResult($"Kilo 0,001 ile {limits.Kg} kg arasında olmalıdır.", new[] { nameof(Weight) });
     }
 }

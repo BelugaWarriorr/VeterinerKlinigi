@@ -37,7 +37,7 @@ public class PetsController(PetService pets) : Controller
         if (pet is null) return NotFound();
         ViewData["PetId"] = id;
         return View(new PetFormViewModel { Name = pet.Name, Species = pet.Species, Breed = pet.Breed,
-            BirthDate = pet.BirthDate, Weight = pet.Weight.ToString("0.##", CultureInfo.InvariantCulture) });
+            BirthDate = pet.BirthDate, Weight = pet.Weight.ToString("0.###", CultureInfo.InvariantCulture) });
     }
 
     [HttpPost, ValidateAntiForgeryToken]

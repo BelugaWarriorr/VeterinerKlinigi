@@ -25,7 +25,7 @@ public class Pet : IValidatableObject
     [DataType(DataType.Date)]
     public DateOnly BirthDate { get; set; }
 
-    [Range(typeof(decimal), "0.01", "10000",
+    [Range(typeof(decimal), "0.001", "1000",
         ErrorMessage = "Geçerli bir kilo değeri giriniz.")]
     public decimal Weight { get; set; }
 

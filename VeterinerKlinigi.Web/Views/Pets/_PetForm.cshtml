@@ -1,8 +1,12 @@
 @model VeterinerKlinigi.Web.ViewModels.PetFormViewModel
+@using VeterinerKlinigi.Web.ViewModels
+@{ var today = DateTime.Today; }
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div id="pet-input-policy" data-today="@today.ToString("yyyy-MM-dd")" data-general-min="@today.AddYears(-PetInputPolicy.GeneralYears).ToString("yyyy-MM-dd")" data-cat-min="@today.AddYears(-PetInputPolicy.CatYears).ToString("yyyy-MM-dd")" data-dog-min="@today.AddYears(-PetInputPolicy.DogYears).ToString("yyyy-MM-dd")" data-general-kg="@PetInputPolicy.GeneralKg" data-cat-kg="@PetInputPolicy.CatKg" data-dog-kg="@PetInputPolicy.DogKg">
 <div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" maxlength="50"/><span asp-validation-for="Name" class="text-danger"></span></div>
-<div class="mb-3"><label asp-for="Species" class="form-label"></label><input asp-for="Species" class="form-control" maxlength="50"/><span asp-validation-for="Species" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Species" class="form-label"></label><input asp-for="Species" class="form-control" maxlength="50" list="species-suggestions"/><datalist id="species-suggestions"><option value="Kedi"></option><option value="Köpek"></option><option value="Kuş"></option><option value="Tavşan"></option><option value="Hamster"></option><option value="Kaplumbağa"></option></datalist><span asp-validation-for="Species" class="text-danger"></span><div class="form-text">Listeden seçebilir veya farklı bir tür yazabilirsiniz.</div></div>
 <div class="mb-3"><label asp-for="Breed" class="form-label"></label><input asp-for="Breed" class="form-control" maxlength="100"/><span asp-validation-for="Breed" class="text-danger"></span></div>
-<div class="mb-3"><label asp-for="BirthDate" class="form-label"></label><input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" max="@(DateTime.Now.ToString("yyyy-MM-dd"))" class="form-control"/><span asp-validation-for="BirthDate" class="text-danger"></span></div>
-<div class="mb-3"><label asp-for="Weight" class="form-label"></label><input asp-for="Weight" type="text" inputmode="decimal" class="form-control"/><span asp-validation-for="Weight" class="text-danger"></span><div class="form-text">Örnek: 4,25 kg</div></div>
+<div class="mb-3"><label asp-for="BirthDate" class="form-label"></label><input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" min="@today.AddYears(-PetInputPolicy.GeneralYears).ToString("yyyy-MM-dd")" max="@today.ToString("yyyy-MM-dd")" class="form-control"/><span asp-validation-for="BirthDate" class="text-danger"></span></div>
+<div class="mb-3"><label asp-for="Weight" class="form-label"></label><input asp-for="Weight" type="text" inputmode="decimal" class="form-control"/><span asp-validation-for="Weight" class="text-danger"></span><div class="form-text" id="pet-weight-hint">Örnek: 4,25 kg veya 0,066 kg (66 g). Tür bazlı veri giriş sınırları uygulanır.</div></div>
+</div>
 <button type="submit" class="btn btn-primary">Kaydet</button> <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>

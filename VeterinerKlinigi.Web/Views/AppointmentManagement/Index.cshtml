@@ -9,6 +9,6 @@ else {
 <div class="table-responsive"><table class="table table-striped align-middle" id="staff-appointment-list">
 <thead><tr><th>Hayvan</th><th>Hizmet</th><th>Veteriner</th><th>Tarih ve saat</th><th>Ücret</th><th>Durum</th><th>İşlem</th></tr></thead>
 <tbody>@foreach (var item in Model) {
-<tr><td>@item.PetName (#@item.PetId)</td><td>@item.ServiceName</td><td>@item.VeterinarianName</td><td>@item.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @item.EndDateTime.ToString("HH:mm")</td><td>@item.Price.ToString("0.00") TL</td><td>@item.StatusText</td><td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detay</a></td></tr>
+<tr><td>@item.PetName (#@item.PetId)</td><td>@item.ServiceName</td><td>@item.VeterinarianName</td><td>@item.StartDateTime.ToString("dd.MM.yyyy HH:mm") – @item.EndDateTime.ToString("HH:mm")</td><td>@item.Price.ToString("0.00") TL</td><td data-status="@item.StatusText">@item.StatusText</td><td><a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Detay</a></td></tr>
 }</tbody></table></div>
 }
