@@ -6,6 +6,7 @@
         vet = document.getElementById('VeterinarianId'), date = document.getElementById('Date'),
         time = document.getElementById('StartTime'), message = document.getElementById('slot-message'),
         buttons = document.getElementById('slot-buttons');
+    const form = box.closest('form');
     const placeholder = vet.options[0];
     const allVeterinarians = Array.from(vet.options).filter(option => option.value);
     let assignments;
@@ -26,6 +27,8 @@
     let request = 0;
     async function refresh() {
         const version = ++request;
+        const previousTime = time.value;
+        time.value = '';
         buttons.replaceChildren();
         if (!assignments) {
             message.textContent = 'Veteriner seçenekleri yüklenemedi. Sayfayı yenileyiniz.';
@@ -52,21 +55,42 @@
             const data = await response.json();
             if (version !== request) return;
             message.textContent = `${data.durationMinutes} dk · ${Number(data.price).toLocaleString('tr-TR', {minimumFractionDigits: 2})} TL · ${data.slots.length ? 'Uygun bir saat seçiniz.' : 'Uygun saat bulunamadı.'}`;
+            function selectSlot(selectedButton, slot) {
+                time.value = slot.startTime;
+                for (const button of buttons.children) {
+                    const selected = button === selectedButton;
+                    button.classList.toggle('btn-primary', selected);
+                    button.classList.toggle('btn-outline-primary', !selected);
+                    button.setAttribute('aria-pressed', String(selected));
+                }
+            }
             for (const slot of data.slots) {
                 const button = document.createElement('button');
                 button.type = 'button'; button.className = 'btn btn-sm btn-outline-primary';
                 button.textContent = `${slot.startTime}–${slot.endTime}`;
-                button.addEventListener('click', () => { time.value = slot.startTime; time.dispatchEvent(new Event('change', {bubbles: true})); });
+                button.setAttribute('aria-pressed', 'false');
+                button.addEventListener('click', () => selectSlot(button, slot));
                 buttons.append(button);
+                if (slot.startTime === previousTime) selectSlot(button, slot);
             }
         } catch {
-            if (version === request) message.textContent = 'Uygun saatler alınamadı. Sunucu kayıt sırasında yeniden doğrulayacaktır.';
+            if (version === request) {
+                time.value = '';
+                buttons.replaceChildren();
+                message.textContent = 'Uygun saatler alınamadı. Seçimlerinizi kontrol edip tekrar deneyiniz.';
+            }
         }
     }
     for (const field of [pet, service, vet, date]) field.addEventListener('change', () => {
         time.value = '';
         if (field === service) filterVeterinarians();
         refresh();
+    });
+    form.addEventListener('submit', event => {
+        if (!time.value) {
+            event.preventDefault();
+            message.textContent = 'Kaydetmeden önce uygun bir başlangıç saati seçiniz.';
+        }
     });
     filterVeterinarians();
     refresh();

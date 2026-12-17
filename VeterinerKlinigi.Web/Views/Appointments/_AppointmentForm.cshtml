@@ -6,7 +6,10 @@
 <div class="mb-3"><label asp-for="ServiceId" class="form-label"></label><select asp-for="ServiceId" asp-items="@(ViewData["Services"] as SelectList)" class="form-select"><option value="">Hizmet seçiniz</option></select><span asp-validation-for="ServiceId" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="VeterinarianId" class="form-label"></label><select asp-for="VeterinarianId" asp-items="@(ViewData["Veterinarians"] as SelectList)" class="form-select"><option value="">Veteriner seçiniz</option></select><span asp-validation-for="VeterinarianId" class="text-danger"></span></div>
 <div class="mb-3"><label asp-for="Date" class="form-label"></label><input asp-for="Date" asp-format="{0:yyyy-MM-dd}" type="date" min="@(ViewData["MinDate"])" max="@(ViewData["MaxDate"])" class="form-control"/><span asp-validation-for="Date" class="text-danger"></span></div>
-<div class="mb-3"><label asp-for="StartTime" class="form-label"></label><input asp-for="StartTime" asp-format="{0:HH:mm}" type="time" step="@(ViewData["Step"])" class="form-control"/><span asp-validation-for="StartTime" class="text-danger"></span></div>
+<input type="hidden" id="StartTime" name="StartTime" value="@(Model.StartTime?.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))" />
+<p class="form-label mb-1">Başlangıç saati</p>
+<span asp-validation-for="StartTime" class="text-danger"></span>
+<noscript><p class="text-danger">Uygun saat seçmek için JavaScript etkin olmalıdır.</p></noscript>
 <div id="appointment-availability" data-url="@Url.RouteUrl("AppointmentAvailability")" data-edit-id="@(ViewData["AppointmentId"])" data-veterinarian-services="@(ViewData["VeterinarianServices"])">
     <p id="slot-message" class="form-text" aria-live="polite">Hayvan, hizmet, veteriner ve tarih seçerek uygun saatleri görüntüleyiniz.</p>
     <div id="slot-buttons" class="d-flex flex-wrap gap-2 mb-3"></div>
