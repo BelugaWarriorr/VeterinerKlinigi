@@ -6,10 +6,35 @@
         vet = document.getElementById('VeterinarianId'), date = document.getElementById('Date'),
         time = document.getElementById('StartTime'), message = document.getElementById('slot-message'),
         buttons = document.getElementById('slot-buttons');
+    const placeholder = vet.options[0];
+    const allVeterinarians = Array.from(vet.options).filter(option => option.value);
+    let assignments;
+    try { assignments = JSON.parse(box.dataset.veterinarianServices); }
+    catch { assignments = null; }
+    function filterVeterinarians() {
+        const previous = vet.value;
+        const eligible = assignments && service.value
+            ? allVeterinarians.filter(option => (assignments[option.value] || []).includes(Number(service.value)))
+            : [];
+        placeholder.textContent = !service.value ? 'Önce hizmet seçiniz'
+            : eligible.length ? 'Veteriner seçiniz' : 'Bu hizmeti veren veteriner yok';
+        vet.replaceChildren(placeholder, ...eligible);
+        vet.value = eligible.some(option => option.value === previous) ? previous : '';
+        vet.disabled = !service.value || eligible.length === 0;
+        if (!vet.value) time.value = '';
+    }
     let request = 0;
     async function refresh() {
         const version = ++request;
         buttons.replaceChildren();
+        if (!assignments) {
+            message.textContent = 'Veteriner seçenekleri yüklenemedi. Sayfayı yenileyiniz.';
+            return;
+        }
+        if (service.value && vet.disabled) {
+            message.textContent = 'Seçilen hizmeti veren aktif veteriner bulunamadı.';
+            return;
+        }
         if (!pet.value || !service.value || !vet.value || !date.value) {
             message.textContent = 'Hayvan, hizmet, veteriner ve tarih seçiniz.';
             return;
@@ -38,6 +63,11 @@
             if (version === request) message.textContent = 'Uygun saatler alınamadı. Sunucu kayıt sırasında yeniden doğrulayacaktır.';
         }
     }
-    for (const field of [pet, service, vet, date]) field.addEventListener('change', () => { time.value = ''; refresh(); });
+    for (const field of [pet, service, vet, date]) field.addEventListener('change', () => {
+        time.value = '';
+        if (field === service) filterVeterinarians();
+        refresh();
+    });
+    filterVeterinarians();
     refresh();
 })();

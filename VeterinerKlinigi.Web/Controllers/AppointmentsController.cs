@@ -23,6 +23,8 @@ public class AppointmentsController(AppointmentService appointments) : Controlle
         ViewData["Pets"] = new SelectList(choices.Pets, "Id", "Name");
         ViewData["Services"] = new SelectList(choices.Services.Select(s => new { s.Id, Label = $"{s.Name} ({s.DurationMinutes} dk, {s.Price:0.00} TL)" }), "Id", "Label");
         ViewData["Veterinarians"] = new SelectList(choices.Veterinarians, "Id", "Name");
+        ViewData["VeterinarianServices"] = System.Text.Json.JsonSerializer.Serialize(
+            choices.Veterinarians.ToDictionary(v => v.Id, v => v.ServiceIds));
         ViewData["MinDate"] = choices.MinDate.ToString("yyyy-MM-dd");
         ViewData["MaxDate"] = choices.MaxDate.ToString("yyyy-MM-dd");
         ViewData["Step"] = choices.SlotIntervalMinutes * 60;

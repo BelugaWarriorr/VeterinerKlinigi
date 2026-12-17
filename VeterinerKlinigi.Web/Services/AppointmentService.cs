@@ -27,7 +27,7 @@ public record AppointmentOperation(bool Success, string? Code = null, string? Er
     public bool Missing => Code == "NOT_FOUND";
 }
 public record AppointmentServiceOption(int Id, string Name, int DurationMinutes, decimal Price);
-public record AppointmentVetOption(int Id, string Name);
+public record AppointmentVetOption(int Id, string Name, IReadOnlyList<int> ServiceIds);
 public record AppointmentFormOptions(IReadOnlyList<PetDto> Pets, IReadOnlyList<AppointmentServiceOption> Services,
     IReadOnlyList<AppointmentVetOption> Veterinarians, DateOnly MinDate, DateOnly MaxDate, int SlotIntervalMinutes);
 public record AppointmentSlot(int VeterinarianId, string VeterinarianName, string StartTime, string EndTime);
@@ -97,9 +97,16 @@ public partial class AppointmentService
         var services = await db.Services.AsNoTracking().Where(s => s.IsActive).OrderBy(s => s.Name)
             .Select(s => new AppointmentServiceOption(s.Id, s.Name, s.DurationMinutes, s.Price)).ToListAsync();
         var vets = await db.Veterinarians.AsNoTracking().Where(v => v.IsActive).OrderBy(v => v.FullName)
-            .Select(v => new AppointmentVetOption(v.Id, v.FullName)).ToListAsync();
+            .Select(v => new { v.Id, Name = v.FullName }).ToListAsync();
+        // Form options are a snapshot of active, same-clinic service assignments.
+        // Availability and SaveAsync still recheck the current database independently.
+        var assignments = await db.VeterinarianServices.AsNoTracking()
+            .Where(a => a.Veterinarian.IsActive && a.Service.IsActive && a.Veterinarian.ClinicId == a.Service.ClinicId)
+            .Select(a => new { a.VeterinarianId, a.ServiceId }).ToListAsync();
+        var byVet = assignments.ToLookup(a => a.VeterinarianId, a => a.ServiceId);
+        var vetOptions = vets.Select(v => new AppointmentVetOption(v.Id, v.Name, byVet[v.Id].ToArray())).ToList();
         var today = clock.Today;
-        return new(owned, services, vets, today.AddDays(1), today.AddDays(clock.MaxAdvanceDays), clock.SlotIntervalMinutes);
+        return new(owned, services, vetOptions, today.AddDays(1), today.AddDays(clock.MaxAdvanceDays), clock.SlotIntervalMinutes);
     }
 
     private static AppointmentOperation Fail(string code, string message) => new(false, code, message);
